@@ -2,9 +2,10 @@ const std = @import("std");
 const Io = std.Io;
 
 const treez = @import("treez");
-const Color = @import("color.zig");
+const color_mod = @import("color.zig");
+const Color = color_mod.Color;
 
-fn walk(io: Io, path: []const u8) !void {
+fn walk(io: Io, w: *Io.Writer, path: []const u8, use_color: bool) !void {
     var dir = Io.Dir.cwd().openDir(io, path, .{ .iterate = true }) catch |err| {
         std.log.err("Opendir failed for '{s}': {s}", .{ path, @errorName(err) });
         return err;
@@ -16,9 +17,12 @@ fn walk(io: Io, path: []const u8) !void {
         if (entry.kind == .directory) {
             // is dir
             try Color.blue.write(w, use_color);
+            try w.print("{s}/", .{entry.name});
+            try Color.reset.write(w, use_color);
+            try w.writeAll("\n");
         } else {
             // is File
-
+            try w.print("{s}\n", .{entry.name});
         }
     }
 }
@@ -46,15 +50,15 @@ pub fn main(init: std.process.Init) !void {
     // Stdout is for the actual output of your application, for example if you
     // are implementing gzip, then only the compressed bytes should be sent to
     // stdout, not any debugging messages.
-    //var stdout_buffer: [1024]u8 = undefined;
-    //var stdout_file_writer: Io.File.Writer = .init(.stdout(), io, &stdout_buffer);
-    // const stdout_writer = &stdout_file_writer.interface;
-    const err = walk(io, path);
-    return err;
+    var stdout_buffer: [1024]u8 = undefined;
+    var stdout_file_writer: Io.File.Writer = .init(.stdout(), io, &stdout_buffer);
+    const stdout_writer = &stdout_file_writer.interface;
+    const use_color = true;
+    try walk(io, stdout_writer, path, use_color);
 
     //try stdout_writer.print("Path {s}\n", .{path});
 
-    //try stdout_writer.flush(); // Don't forget to flush!
+    try stdout_writer.flush(); // Don't forget to flush!
     //
 }
 
