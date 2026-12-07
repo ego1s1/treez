@@ -2,6 +2,7 @@ const std = @import("std");
 const Io = std.Io;
 
 const treez = @import("treez");
+const Color = @import("color.zig");
 
 fn walk(io: Io, path: []const u8) !void {
     var dir = Io.Dir.cwd().openDir(io, path, .{ .iterate = true }) catch |err| {
@@ -14,7 +15,7 @@ fn walk(io: Io, path: []const u8) !void {
     while (try iter.next(io)) |entry| {
         if (entry.kind == .directory) {
             // is dir
-
+            try Color.blue.write(w, use_color);
         } else {
             // is File
 
