@@ -8,3 +8,5 @@ Todos:
 - [x] walk directories recursively
 - [x] parse depth recursively
 - [x] print filenames and directories with tree symbols
+
+Use ```zig build``` to build executable in ```zig-out/bin``` and then use ```./treez <dir path> <color flag y/n(optional)>``` to use
