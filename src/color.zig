@@ -1,6 +1,7 @@
 const std = @import("std");
 const Io = std.Io;
 
+// color enum
 pub const Color = enum {
     reset,
     bold,

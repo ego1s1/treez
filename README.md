@@ -7,4 +7,4 @@ Todos:
 - [x] implement colored output
 - [x] walk directories recursively
 - [x] parse depth recursively
-- [ ] print filenames with tree symbols
+- [x] print filenames and directories with tree symbols
