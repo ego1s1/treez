@@ -5,5 +5,6 @@ Todos:
 - [x] parse arguments
 - [x] list files and dirs in current folder
 - [x] implement colored output
-- [ ] walk directories recursively
+- [x] walk directories recursively
+- [x] parse depth recursively
 - [ ] print filenames with tree symbols

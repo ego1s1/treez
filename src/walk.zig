@@ -2,7 +2,22 @@ const std = @import("std");
 const Io = std.Io;
 const Color = @import("color.zig").Color;
 
-pub fn walk(io: Io, w: *Io.Writer, path: []const u8, use_color: bool) !void {
+fn print_file(w: *Io.Writer, name: []const u8, is_dir: bool, use_color: bool, depth: usize) !void {
+    if (is_dir) {
+        // is dir
+        try w.splatByteAll(' ', depth * 2);
+        try Color.blue.write(w, use_color);
+        try w.print("{s}/", .{name});
+        try Color.reset.write(w, use_color);
+        try w.writeAll("\n");
+    } else {
+        // is File
+        try w.splatByteAll(' ', depth * 2);
+        try w.print("{s}\n", .{name});
+    }
+}
+
+pub fn walk(io: Io, w: *Io.Writer, allocator: std.mem.Allocator, path: []const u8, use_color: bool, depth: usize) !void {
     var dir = Io.Dir.cwd().openDir(io, path, .{ .iterate = true }) catch |err| {
         std.log.err("Opendir failed for '{s}': {s}", .{ path, @errorName(err) });
         return err;
@@ -18,20 +33,14 @@ pub fn walk(io: Io, w: *Io.Writer, path: []const u8, use_color: bool) !void {
         }
 
         if (entry.kind == .directory) {
-            // is dir
-            try Color.blue.write(w, use_color);
-            try w.print("{s}/", .{entry.name});
-            try Color.reset.write(w, use_color);
-            try w.writeAll("\n");
-        } else if (entry.kind == .sym_link) {
-            // is sym_link
-            try Color.green.write(w, use_color);
-            try w.print("{s}/", .{entry.name});
-            try Color.reset.write(w, use_color);
-            try w.writeAll("\n");
+            try print_file(w, entry.name, true, use_color, depth);
+
+            // walk to sub path
+            const sub_path = try std.fs.path.join(allocator, &.{ path, entry.name });
+            defer allocator.free(sub_path);
+            try walk(io, w, allocator, sub_path, use_color, depth + 1);
         } else {
-            // is File
-            try w.print("{s}\n", .{entry.name});
+            try print_file(w, entry.name, false, use_color, depth);
         }
     }
 }

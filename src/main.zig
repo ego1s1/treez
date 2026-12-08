@@ -29,7 +29,7 @@ pub fn main(init: std.process.Init) !void {
     var stdout_buffer: [1024]u8 = undefined;
     var stdout_file_writer: Io.File.Writer = .init(.stdout(), io, &stdout_buffer);
     const stdout_writer = &stdout_file_writer.interface;
-    try walk(io, stdout_writer, path, use_color);
+    try walk(io, stdout_writer, arena, path, use_color, 1);
 
     //try stdout_writer.print("Path {s}\n", .{path});
 
