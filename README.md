@@ -1,4 +1,4 @@
-## Simple tree directory viewer in zig
+# Simple tree directory viewer in zig
 
 Todos:
 
@@ -6,4 +6,4 @@ Todos:
 - [x] list files and dirs in current folder
 - [x] implement colored output
 - [ ] walk directories recursively
-- [ ] print filenames
+- [ ] print filenames with tree symbols
